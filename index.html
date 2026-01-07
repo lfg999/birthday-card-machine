@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Card Builder</title>
+  <style>
+    :root{
+      --bg1:#fff7e6;
+      --bg2:#ffe6f0;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --card2:#fffaf3;
+      --accent:#7c3aed;
+      --accent2:#06b6d4;
+      --ok:#16a34a;
+      --shadow: 0 18px 50px rgba(0,0,0,.12);
+      --shadow2: 0 10px 30px rgba(0,0,0,.10);
+      --radius: 18px;
+      --radius2: 22px;
+      --border: rgba(31,41,55,.12);
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,.22), transparent 60%),
+        radial-gradient(900px 500px at 85% 25%, rgba(6,182,212,.18), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .confetti{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      opacity:.25;
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(124,58,237,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 24% 70%, rgba(6,182,212,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 76% 25%, rgba(255,99,132,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 86% 68%, rgba(16,185,129,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 56% 82%, rgba(245,158,11,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 46% 34%, rgba(59,130,246,.9) 0 3px, transparent 4px);
+      background-size: 320px 320px;
+      filter: blur(.1px);
+    }
+
+    header{
+      padding: 26px 18px 10px;
+      text-align:center;
+    }
+
+    .fun-title{
+      margin:0;
+      font-size: clamp(26px, 3.4vw, 44px);
+      letter-spacing: -0.02em;
+      line-height:1.06;
+    }
+
+    .subtitle{
+      margin:10px auto 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .wrap{
+      width:min(1100px, 92vw);
+      margin: 14px auto 40px;
+      display:grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    .panel{
+      background: rgba(255,255,255,.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow:hidden;
+    }
+
+    .panel .head{
+      padding: 16px 18px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(31,41,55,.08);
+      background:
+        linear-gradient(90deg, rgba(124,58,237,.10), rgba(6,182,212,.10));
+    }
+
+    .badge{
+      font-size: 12px;
+      color: rgba(31,41,55,.75);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(31,41,55,.12);
+      background: rgba(255,255,255,.65);
+      white-space:nowrap;
+    }
+
+    .head h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing: .01em;
+    }
+
+    .content{ padding: 16px 18px 18px; }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: rgba(31,41,55,.8);
+      margin: 0 0 6px;
+    }
+
+    input{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(31,41,55,.18);
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      outline: none;
+      box-shadow: 0 1px 0 rgba(0,0,0,.04) inset;
+    }
+
+    input:focus{
+      border-color: rgba(124,58,237,.6);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.14);
+    }
+
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px){ .row{ grid-template-columns: 1fr; } }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items:center;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      padding: 11px 14px;
+      border-radius: 999px;
+      font-weight: 650;
+      letter-spacing: .01em;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 20px rgba(124,58,237,.18);
+      transition: transform .08s ease, filter .15s ease;
+    }
+
+    button:hover{ filter: brightness(1.03); }
+    button:active{ transform: translateY(1px); }
+
+    .ghost{
+      background: rgba(255,255,255,.82);
+      color: var(--ink);
+      border: 1px solid rgba(31,41,55,.14);
+      box-shadow:none;
+      font-weight: 600;
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    /* Birthday card look */
+    .card-shell{
+      padding: 18px;
+    }
+
+    .card-stack{
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+    }
+
+    .bday-card{
+      position:relative;
+      border-radius: var(--radius2);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,250,243,.95)),
+        radial-gradient(800px 260px at 20% 0%, rgba(124,58,237,.16), transparent 55%),
+        radial-gradient(700px 260px at 90% 10%, rgba(6,182,212,.14), transparent 55%);
+      border: 1px solid rgba(31,41,55,.14);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .bday-card::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:0;
+      bottom:0;
+      width: 2px;
+      transform: translateX(-1px);
+      background: linear-gradient(180deg, rgba(31,41,55,.06), rgba(31,41,55,.10), rgba(31,41,55,.06));
+      opacity:.7;
+    }
+
+    .bday-card .inside{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 190px;
+    }
+
+    @media (max-width: 520px){
+      .bday-card .inside{ grid-template-columns: 1fr; }
+      .bday-card::before{ display:none; }
+    }
+
+    .page{
+      padding: 16px 16px 14px;
+    }
+
+    .left-page{
+      background: rgba(255,255,255,.35);
+    }
+
+    .right-page{
+      background: rgba(255,255,255,.65);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap: 12px;
+    }
+
+    .card-title{
+      font-size: 14px;
+      color: rgba(31,41,55,.78);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chip{
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(31,41,55,.20);
+      color: rgba(31,41,55,.70);
+      background: rgba(255,255,255,.6);
+      white-space:nowrap;
+    }
+
+    .front-word{
+      margin: 18px 0 0;
+      font-size: 30px;
+      letter-spacing:-0.02em;
+      line-height:1.1;
+    }
+
+    .front-sub{
+      margin: 10px 0 0;
+      color: rgba(31,41,55,.72);
+      font-size: 13px;
+      max-width: 30ch;
+    }
+
+    .message{
+      font-size: 16px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .signature{
+      font-size: 13px;
+      color: rgba(31,41,55,.65);
+      text-align:right;
+    }
+
+    .card-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .mini-btn{
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-weight: 650;
+      font-size: 12.5px;
+      background: rgba(255,255,255,.86);
+      color: var(--ink);
+      border: 1px solid rgba(31,41,55,.14);
+      box-shadow: 0 8px 18px rgba(0,0,0,.06);
+    }
+
+    .mini-btn.primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      border: 0;
+      box-shadow: 0 12px 22px rgba(124,58,237,.20);
+    }
+
+    .toast{
+      position:fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(17,24,39,.92);
+      color: white;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    }
+
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .small{
+      font-size: 12px;
+      color: rgba(31,41,55,.65);
+      margin-top: 10px;
+    }
+
+    .empty{
+      padding: 18px;
+      color: rgba(31,41,55,.65);
+      font-size: 13px;
+      border: 1px dashed rgba(31,41,55,.20);
+      border-radius: 16px;
+      background: rgba(255,255,255,.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="fun-title">🎉 The Laugh-Out-Loud Birthday Card Machine 🎂</h1>
+    <p class="subtitle">Type a name, age, and hobby. Get a funny message. Each new card gets stacked underneath so you can keep the good ones.</p>
+  </header>
+
+  <main class="wrap">
+    <!-- Left: inputs -->
+    <section class="panel" aria-label="Birthday card inputs">
+      <div class="head">
+        <h2>Make a new card</h2>
+        <span class="badge">No sign-up. Just vibes.</span>
+      </div>
+      <div class="content">
+        <div style="margin-bottom: 12px;">
+          <label for="name">Person’s name</label>
+          <input id="name" type="text" placeholder="e.g., Attila" autocomplete="off" />
+        </div>
+
+        <div class="row" style="margin-bottom: 12px;">
+          <div>
+            <label for="age">Age</label>
+            <input id="age" type="number" inputmode="numeric" min="1" max="120" placeholder="e.g., 29" />
+          </div>
+          <div>
+            <label for="hobby">Hobby</label>
+            <input id="hobby" type="text" placeholder="e.g., hiking" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="generate" type="button">Generate funny message</button>
+          <button id="surprise" class="ghost" type="button">Surprise me</button>
+          <span class="hint">Tip: hit Ctrl/⌘ + Enter</span>
+        </div>
+
+        <div class="small">Your message is generated locally in your browser.</div>
+      </div>
+    </section>
+
+    <!-- Right: card stack -->
+    <section class="panel" aria-label="Birthday card preview">
+      <div class="head">
+        <h2>Cards (newest on top)</h2>
+        <span class="badge" id="countBadge">0 saved</span>
+      </div>
+      <div class="card-shell">
+        <div id="empty" class="empty">No cards yet. Generate one and it will show up here like the inside of a birthday card.</div>
+        <div id="stack" class="card-stack" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const nameEl = $("name");
+    const ageEl = $("age");
+    const hobbyEl = $("hobby");
+    const stackEl = $("stack");
+    const emptyEl = $("empty");
+    const toastEl = $("toast");
+    const countBadge = $("countBadge");
+
+    const surpriseData = {
+      names: ["Attila", "Dani", "Zsófi", "Eszter", "Gábor", "Luca", "Bence", "Nóra", "Viki", "Tamás"],
+      hobbies: ["hiking", "coffee", "gym", "gaming", "cooking", "travelling", "books", "yoga", "running", "karaoke"],
+      ages: [18, 21, 25, 29, 33, 37, 41, 46, 52, 60]
+    };
+
+    const templates = [
+      (n,a,h) => `Happy ${a}th, ${n}!\n\nMay your day be filled with cake, chaos, and just enough dignity to pretend you planned it.\n\nAlso: if ${h} is your hobby, today you’re allowed to do it guilt-free… after you share the cake.`,
+      (n,a,h) => `Dear ${n},\n\nCongrats on turning ${a}! That’s ${a} years of being iconic and only mildly questionable.\n\nI hope you get: 1) cake, 2) laughs, and 3) at least one gift that doesn’t silently say “I panicked.”\n\nPS: Keep ${h}ing like a champion.`,
+      (n,a,h) => `Happy Birthday, ${n}!\n\nAt ${a}, you’re basically a classic. Not antique. Classic.\n\nMay your ${h} skills improve dramatically today… mostly because everyone is distracted by the candles.`,
+      (n,a,h) => `Yo ${n}!\n\n${a} looks good on you. Like… suspiciously good.\n\nWishing you a year full of good vibes, big wins, and zero injuries caused by “just one more” ${h} session.`,
+      (n,a,h) => `Happy Birthday, ${n}!\n\nFun fact: turning ${a} means you’ve officially earned the right to ignore small talk and go straight to dessert.\n\nMay your day be as joyful as you are when someone mentions ${h}.`,
+      (n,a,h) => `Dear ${n},\n\nAnother year older, another year wiser, another year pretending you didn’t already know where the snacks are hidden.\n\nHappy ${a}th! May ${h} bring you glory and may your cake be ridiculously unfair in size (in your favor).`,
+    ];
+
+    function ordinal(num){
+      const n = Number(num);
+      if (!Number.isFinite(n)) return "";
+      const mod100 = n % 100;
+      if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+      const mod10 = n % 10;
+      if (mod10 === 1) return `${n}st`;
+      if (mod10 === 2) return `${n}nd`;
+      if (mod10 === 3) return `${n}rd`;
+      return `${n}th`;
+    }
+
+    function pick(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildMessage(name, age, hobby){
+      const n = (name || "Friend").trim();
+      const a = Number(age);
+      const h = (hobby || "having fun").trim();
+
+      const ageText = Number.isFinite(a) && a > 0 ? ordinal(a) : "legendary";
+
+      const tpl = pick(templates);
+      // templates expect a plain number for ${a} in some places; supply numeric if valid, otherwise fallback
+      const safeAge = Number.isFinite(a) && a > 0 ? a : "∞";
+
+      let msg = tpl(n, safeAge, h);
+      // Replace any 29th-like prefix when tpl uses ${a}th
+      msg = msg.replace(/\b(∞)th\b/g, "legendary");
+      msg = msg.replace(new RegExp(`\\b${safeAge}th\\b`, "g"), ageText);
+      msg = msg.replace(new RegExp(`\\b${safeAge}st\\b`, "g"), ageText);
+      msg = msg.replace(new RegExp(`\\b${safeAge}nd\\b`, "g"), ageText);
+      msg = msg.replace(new RegExp(`\\b${safeAge}rd\\b`, "g"), ageText);
+
+      return msg;
+    }
+
+    function showToast(text){
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => toastEl.classList.remove("show"), 1200);
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("Copied!");
+      } catch (e){
+        // Fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied!");
+      }
+    }
+
+    function createCard({name, age, hobby, message, createdAt}){
+      const wrapper = document.createElement("article");
+      wrapper.className = "bday-card";
+
+      const when = new Date(createdAt);
+      const whenText = isNaN(when.getTime()) ? "" : when.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+      wrapper.innerHTML = `
+        <div class="inside">
+          <div class="page left-page">
+            <div class="card-title">
+              <strong>Front</strong>
+              <span class="chip">${escapeHtml(whenText)}</span>
+            </div>
+            <h3 class="front-word">Happy Birthday!</h3>
+            <p class="front-sub">To: <strong>${escapeHtml(name)}</strong>\nAge: <strong>${escapeHtml(String(age || "?"))}</strong>\nHobby: <strong>${escapeHtml(hobby)}</strong></p>
+          </div>
+          <div class="page right-page">
+            <div>
+              <div class="card-title">
+                <strong>Inside</strong>
+                <span class="chip">Ready to copy</span>
+              </div>
+              <p class="message" data-message>${escapeHtml(message)}</p>
+            </div>
+            <div>
+              <div class="card-actions">
+                <button class="mini-btn primary" type="button" data-copy>Copy message</button>
+                <button class="mini-btn" type="button" data-regenerate>Remix</button>
+              </div>
+              <div class="signature">With love,\n<em>You (and a questionable amount of frosting)</em></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      wrapper.querySelector("[data-copy]").addEventListener("click", () => {
+        const msgEl = wrapper.querySelector("[data-message]");
+        copyText(msgEl.textContent);
+      });
+
+      wrapper.querySelector("[data-regenerate]").addEventListener("click", () => {
+        const newMsg = buildMessage(name, age, hobby);
+        wrapper.querySelector("[data-message]").textContent = newMsg;
+        showToast("Remixed ✨");
+      });
+
+      return wrapper;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function updateCount(){
+      const count = stackEl.children.length;
+      countBadge.textContent = `${count} saved`;
+      emptyEl.style.display = count ? "none" : "block";
+    }
+
+    function generateAndStack(){
+      const name = nameEl.value.trim() || "Friend";
+      const hobby = hobbyEl.value.trim() || "having fun";
+      const ageRaw = ageEl.value;
+      const age = ageRaw ? Number(ageRaw) : "";
+
+      const message = buildMessage(name, age, hobby);
+      const card = createCard({ name, age: ageRaw || "?", hobby, message, createdAt: Date.now() });
+
+      // Newest on top
+      stackEl.prepend(card);
+      updateCount();
+
+      // Nudge focus for fast re-entry
+      hobbyEl.focus();
+      hobbyEl.select?.();
+    }
+
+    $("generate").addEventListener("click", generateAndStack);
+
+    $("surprise").addEventListener("click", () => {
+      nameEl.value = pick(surpriseData.names);
+      ageEl.value = pick(surpriseData.ages);
+      hobbyEl.value = pick(surpriseData.hobbies);
+      generateAndStack();
+    });
+
+    // Ctrl/⌘ + Enter to generate
+    document.addEventListener("keydown", (e) => {
+      const isEnter = e.key === "Enter";
+      if (!isEnter) return;
+      const isCmd = e.metaKey || e.ctrlKey;
+      if (isCmd){
+        e.preventDefault();
+        generateAndStack();
+      }
+    });
+
+    // Seed a helpful example
+    function seed(){
+      nameEl.value = "Kata";
+      ageEl.value = "31";
+      hobbyEl.value = "coffee";
+    }
+    seed();
+    updateCount();
+  </script>
+</body>
+</html>
